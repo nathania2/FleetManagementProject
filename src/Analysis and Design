@@ -1,0 +1,92 @@
+FLEET MANAGEMENT SYSTEM
+
+Object Oriented Design Process
+
+Analysis
+   Domain
+      -Entities: the Commodore, the club user, the fleet, boats
+       (sailing boats and power boats), the CSV data file,
+       the FleetData.db file
+      -Actors: the user (runs the menu), the Commodore (sets the
+       spending policy: the club may not spend more on a boat
+       than it cost to buy)
+   Function points
+      -Done by actors (the user):
+         -Print the boat inventory
+         -Add a boat (typed as one CSV line)
+         -Remove a boat by name
+         -Request permission to spend money on a boat
+         -Exit
+      -Done by non-actors:
+         -Fleet: holds any number of boats, finds a boat by name
+          (ignoring case), adds/removes boats, totals paid and spent
+         -Boat: checks an expense against the Commodore's policy,
+          records the expense, describes itself in one line
+         -Program: loads the fleet from the CSV file on the first run,
+          loads from FleetData.db on later runs, saves to
+          FleetData.db on exit
+   Scenarios
+      -First run: load FleetData.csv, print the fleet, add Finesse,
+       remove "Lost Soul" (not found), remove "BIG BROTHER",
+       spend $3456.78 on Moon Glow (authorized), spend $2000
+       (authorized), spend $250 (denied, $43.22 left), exit and
+       save to FleetData.db
+      -Later run: load FleetData.db, print (spending was kept),
+       spend $4525.99 on Osita (authorized), exit and save
+      -Error cases: invalid menu option, boat not found
+
+Design
+   Classes and objects
+      -BoatType (enum): SAILING, POWER
+      -Boat: one object per boat
+      -Fleet: one object, holds the ArrayList of boats
+      -FleetManagement: main class, menu, keyboard and all file handling
+   Data of objects and classes
+      -Data of the Boat class (all object data, private):
+         -type (BoatType)
+         -name (String)
+         -year (int)
+         -makeModel (String)
+         -length (int, up to 100 feet)
+         -purchasePrice (double, less than $1,000,000)
+         -expenses (double, starts at 0)
+      -Data of the Fleet class (object data, private):
+         -boats (ArrayList<Boat>)
+      -Data of the FleetManagement class (class data, private static final):
+         -keyboard (Scanner, the only Scanner in the program)
+         -DB_FILE_NAME = "FleetData.db"
+         -menu letters and message constants
+      -Final or not:
+         -All constants and keyboard are private static final
+         -Boat and Fleet data is not final
+      -Public or not:
+         -No public data, everything is private
+      -Accessed:
+         -Boat: name, purchasePrice, expenses (through getters)
+         -Fleet: boats only through addBoat, findBoat, removeBoat
+      -Mutated:
+         -Boat: only expenses, through spend()
+         -Fleet: boats, through addBoat and removeBoat
+      -Boat and Fleet implement Serializable so the whole fleet
+       can be written to FleetData.db in one writeObject
+   Methods of objects and classes
+      -Methods of the Boat class:
+         -Constructor with 6 parameters (expenses default to 0)
+         -fromCSV(String) - makes a Boat from one CSV line
+         -Accessors: getName, getPurchasePrice, getExpenses,
+          getRemainingAllowance
+         -Mutator: spend(amount) - adds the expense only if the policy
+          allows it, returns true/false
+         -hasName(String) - name match ignoring case
+         -toString method - one line of the fleet report
+      -Methods of the Fleet class:
+         -Default constructor (empty ArrayList)
+         -addBoat, findBoat, removeBoat
+         -toString method - full report with the totals line
+      -Methods of the FleetManagement class:
+         -main - load, run the menu, save
+         -Private helpers: runMenu, printFleet, addBoat, removeBoat,
+          requestExpense, prompt, loadFromCSV, loadFromDB, saveToDB
+         -Files are read with BufferedReader/FileReader (CSV) and
+          ObjectInputStream (DB), written with ObjectOutputStream,
+          and every file is closed with close()
